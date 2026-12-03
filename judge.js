@@ -47,8 +47,12 @@
     if (!r.ok) throw new Error('ntfy ' + r.status);
   }
 
+  // Everything posted before this moment is ignored on every page: test answers, test team progress, test briefing replies
+  // (Alex, 2026-12-03, after sending the links to the team: «чтобы система считывала их как новеньких»).
+  const RESET_AT = 1796309809;
   // Returns [{id, time, text}] of raw messages posted after `since` (unix seconds).
   async function fetchAll(topic, since) {
+    since = Math.max(since || 0, RESET_AT);
     const r = await fetch('https://ntfy.sh/' + topic + '/json?poll=1&since=' + (since ? Math.floor(since) : 'all'), { cache: 'no-store' });
     if (!r.ok) throw new Error('ntfy ' + r.status);
     return (await r.text()).split('\n').filter(Boolean).map(l => JSON.parse(l))
@@ -165,5 +169,5 @@
   .jg-total b{font-size:28px;font-variant-numeric:tabular-nums}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  window.Judge = { unlock, send, fetchAll, open, check, render, score, confirmed, esc, tokensOf };
+  window.Judge = { RESET_AT, unlock, send, fetchAll, open, check, render, score, confirmed, esc, tokensOf };
 })();
