@@ -27,7 +27,11 @@
   .nav .count { align-self: center; color: var(--muted); font-size: 14px; min-width: 60px; text-align: center; }
   .lockslide input { max-width: 420px; }
   .lockslide .lock { min-height: 0; }
-  @media (max-width: 700px) { .who3 { grid-template-columns: 1fr; } }
+  .rules { display: grid; grid-template-columns: 1fr auto; gap: 4vw; align-items: center; }
+  .qrbig { width: min(34vw, 46vh); background: #fff; border-radius: 12px; }
+  .qrsmall { position: fixed; right: 2vw; bottom: 9vh; width: min(12vw, 18vh); background: #fff; border-radius: 8px; }
+  .codes { font-size: 1.3em; font-weight: 800; letter-spacing: .06em; }
+  @media (max-width: 700px) { .who3, .rules { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -54,18 +58,25 @@
 
   <section class="slide">
     <p class="kicker">Правила</p>
-    <h1>Кто, зачем и как</h1>
-    <p>Улики лежат в студии, в кладовках, в коридоре, на лестнице. Их можно фотографировать, но не уносить.</p>
-    <p>Допрос Эдика или Маши — 3 минуты и один жетон.</p>
-    <p>Застряли — конверт-подсказка, но минус очко.</p>
-    <p>Через 35 минут сдаёте бланк.</p>
+    <div class="rules">
+      <div>
+        <h1>Кто, зачем и как</h1>
+        <p>Откройте доску детектива: один телефон на команду, сканируйте QR справа.</p>
+        <p>Улики в студии, кладовках, коридоре, на лестнице. Нашли QR — сканируйте этим телефоном. Предметы не уносить.</p>
+        <p>Допрос Эдика или Маши — 3 минуты и один жетон.</p>
+        <p>Подсказки в телефоне, каждая минус очко. Через 35 минут сдаёте ответ там же.</p>
+      </div>
+      <img src="qr-board.svg" alt="QR-код доски детектива" class="qrbig">
+    </div>
   </section>
 
   <section class="slide">
     <p class="kicker" id="clockLabel">Расследование идёт</p>
     <div class="clock" id="clock">35:00</div>
     <p class="sub" id="clockNext">Срочные новости через 15:00</p>
+    <p class="codes" id="codes" hidden></p>
     <p><button class="btn" id="clockBtn" type="button" style="max-width:360px">Старт</button></p>
+    <img src="qr-board.svg" alt="QR-код доски детектива" class="qrsmall">
   </section>
 
   <section class="slide lockslide">
@@ -88,7 +99,7 @@
   <button type="button" id="next">Дальше →</button>
 </div>
 
-<script>window.LOCKED = [{"salt":"DW/u2eLfxwNESQ/jpi6nMQ==","iv":"uZlPEYsdJWobtBl/","iter":150000,"ct":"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"}];</script>
+<script>window.LOCKED = [{"salt":"TRZYtAqFauC37m0B9NJ5YQ==","iv":"Ndv6ZosuNn8soBza","iter":150000,"ct":"lXEsnZ0E3FlJUKfkvPeY9huU6SuacGXBDv5V3DkkB9tRWR/dr9jIIh4tpClLRcTXThqqXzVlCCsNrVgJxOzjHHbb+VD5nEvaHturl+lvELvQ/zjC0fZ1QY3xOjogIbMFpCVoIRqhy+WJAm3gaO7PEYZOctE+JbnVKhiMxhj21RJ6okfa6P+UVdGHRfMfmVhkoqllGfn/nJ6vp79XPYpPYc8eSzuzvMyo63IixyEmW/nsPhW+YsgQsMAJ5vcwwUWargCa78QliLQ4082x+YojzU8U34w6BNLVuOVOC/q3NvksXmb1vXmj/9zUKlZdR09uAsP3FjcFCM2e2CX0BswMkr19vWmk1xdckdatsLX/ozf9jqJK/pH6yY8oNTGoL20NqpB3iLeDtWQR3f4hJIgrw7zNioK2cdmUQhMr0RvlTSlckPDSsU7of6hilGJeHvxaJ9CKejgyJGxR2nDkH85OIELJOBZyHTM9Zu8X7oOQt1bIV5tINGDlcIjMqUnfsJBeB99qS6+BiOEDh7Bi1aYfnvMHzy6nhcYcVpuADuD4q1HA++VJmb1KH+0u19eTQ+KZhlQOSouH8VFvaQ9TliBz6W8mjLX7lcLIk+51JypiT2e0tCXeU3lurqcxH3dDyJXrgcM62KYtpNoynj+tDxNV/dTdPIrqCaRrXqFj4X4i25AbGOM6lay6BEYzY9ELGsFbmAnY6ikQ/+ZkI/IOmqOJUkyllmQ60JqomdenEKxPUjWpCN/8scwm2gbxBv1BTixvJq4dvCBXTbzddrZMe06i4F0nzem1jiKNHOboOVWFHEUTvATx9b/tgS3eFvG3Ryb+lMZPwsIBh5mSdpokIcWsKScweXIo4FFqbIA9aJjsZpmoww4mbnEQutTltN4pcI83h0xibQu2QToXV2gabV2nwubMgA6Rf/DcfMDlSFDv1hPiWNY55R1OOqczCHE72LTRnvTsCJIsh4bfTzQ+U7JoJqjAVdR735uiJ93MfvOOAi1qzBmhfcwpCdKOX+IZ9eQoRPK1fwEihG9iEhMz8s2hz6d7FKPSvGOeG/ksU4j5VhQ7MuENdx4RYzvFfDhWKQ8ZLKwJgQiPyk35nilLLS5QfO9MXLBxYoTDyu7QsKb5TxCjA5la+yYf3Wttfjn3VV8vwM0mTbABqwYADIuIsPawWijCguMqVjk7lZTqOcItdN/D/xUUri/sc2Dzm6fU+bwHZ7ugdWv5ze1vyEMe6JNyNXbLM/7za6dJAyw8f/gBfrmnhfgxCXFNn2E3irz8mY2ReUdAXmPqq14voujFYJrL5m83P8C4Ur948g+kpT2zAESQsYKB1lo/rw8ORLj/wyjLqCBaEH1q9NuHrGEQSYrDM/ibkeaTfmc1Nube+8TjdAG3/meva/jo21WuTtoQfctVdxWRh9Xt4HD2jNRdkSy5wvNnBZyOdHXWAxPGuGl1XiQvLrmI0GMO1hQHPqxiu8QL5lna1ipeS8u4ScSNF1pS9fnk/VY1+hTH9qVpkv4CgN7YB4aYYHIr77sKwTL0riaYfB+gWLry7Hu4r02j9th4otv3htE/pp6SoY6V9SkuBdfFWZEK1bbMBl4JnLcWhPno3YnE17k6dj3rrsr+f6ewoJSef2svCxBAo/kE8rBKOBHPo8JwHkr3pB7YMGBfqBNCGwShDbmFwSOxL0WWVzWVuGuLz2m3Vfeubfer/hJnpmPDHEYOo3gtAdFhToNC2SEKVxhtg8RdOoXdLEI47L+VCer7bLC0zxvKOAT7Ty7cWNTsZgjLSNnPT/ID94nClpUuFdaF3FoN7z8BqIbGA2tazRPWYWnaCYGYBmdx0dZnn0oWbfhz5nN9A1quxdMVDJzmSok3n9fKYlzOgwvfHSK+poEhgpW6Du0huKTVQ6dlNuie9i4skLQqKr/rPRKby4CO7fo4z99mqWFaX28lhmyV0Ztgkfwn7xzuWO5gyO+zSqXuS4aYFIWuqpblZa5mdvB4u7vUFwP0glJu+f//vpGKNdmKmd0f/jJQ1W/IGPgMLz56HQ0W0LhaXfRr3qUyfxynlmnf8NotVmJbmJ5Spj/IxkJsDpkGnfQhb76dbsAhoHIIbofaD7REhTx8CzBfsbtac4mm0VkoIOiYMR88+WMDZJdglYUNHvBgDwHgxfuE6MpJ0yFuwmJ/J08XR2+X1vakHLgW6eNanqv21n7/p3dnA67RZz4xPPKG+76OuqrMhxPmSoQNQEcAAqdmjTqb/QmfPEjVbNJxtbeCo8+GMQcdAfv+ICYb5lAP/E2vHtEIcITwVD7g8BFPCsTrPANr9L29apkR1LmBeCkecjydJiYRgbngkVlJm6N+LEO6WX3YKPqFX3usrj3xNsTwHOUyV97wUKlKml/HzqQvrU91BBCMlkVtdV+JmUxEniHyLH73TQiNc0TUoeFl+TVOFNywFfMdYdtza3a1J62hdkj9LsZOwXxGDsucz9Q1kFQrC1Z6BfVqhAflPT8XDlx2FWElo+tec0BHrbNfAM4zJopJwBtKwANqX7M4YDTz+Q/VU/9Q++/EKenmfg7T9TbWsiSHnVYIvyT5Vsh1afEUh5/yrmdgama8AQTG5B9BhPUf7PKG1f7OtsT9iVuGasgM3SK+lotPK/sV1oCU+e+/0BDg6i39nILCtWW0Supkw9kRPZrtnN0f2RFRJS+G6ZCMQpG6RdWVTl3ykeGfMEU1PkuVdxzPUA2fBWhewk/xaErTr1Lv8D4kU5bHBsBOImT8uaKdrKWs7FztOnri1cplSdDNuz97LNHNv+E+rrpvBrNJJC8vF1HYZ2DLmoDBtkeLO+czXD5m8Xk3mDtWN/DyIuuKkufLo94i4lZF2to3GAxvxU92FG0ARQWXlteZ9tpb+u7EI0iyMknZDBNLul+QawNZaWx0AZQ0vtPpP/qW14jtdlzzWTSukNtVCYkSjuLthvmI4SBrGqM/W/YJdeXIcyif+jCA/xLCTPCwG7Q19Zb5Xr25znH+RyAL8iA0LhG9ugxZ+1q+P11xh2CCoxKDtQePsI2N2xtgRAqdVsGMz6OUDMdp16j40gvTOoQ0BnE/C8G8E9VPui6Z85SjNFhSErMjvWOkocTh8/T52QfS2pKatxTirshDPr1tNT4SxcvT8tzQ01YI1VXcBNo6acN8vgK2vq+I9ES5oPKMiJh0yenEst1dE6Iqs+VB1Fh2LzhsV4D3h4JnH8ynTLvGgflSidk90tse1yvfW+Vh4FM4Xw35qUz6PQjlSYLYK3sIiNJWyVX4fXcWBZFciV/kJ7FNCvM2TsO352ifaHZWtS+/C58DhEmxpjIt5VT2mNCfL9Q9U84l+2RyyBUgtMN6dZHK2lErHqEDqU77+p/+vKHNwsczrpTBHQBAl1c9kVSlM690OfJaDng+ujUNrFBsLah40Qa6Bd5BlbIyvEmbkAybsu3eJrhEFduEGlmVFya5aRfki1g/Hm4LTYiZIkja97yNmtM56GOi/jr7ea+lPeMo5GHtfnl2Rlafc2iju/J5pn4syI5Xa+9ap7AeZtd2sIONAsyQWQvQSDjFqJDzctxbyCGQ2tG+afJeex38/VyY2bNVhQOnRE2NuYia62St0zJovZ9koIJMioMyxSOHGM0kGS55mbaCXpKmYLlCGdLjPnerFH3fgMnFM7/4oG0hPFkkC0j4yWicxFCK9GqswlNopXiKvML/vYaPo5LKMi/Yyn/wVauF6FZgR4l4cn5VBqiqIQX9uut4DbezUjIct+DVtgo5IvaDogWcmiXKyvfRzJHgUBxtI5hr8fa0/Yjgzj8BMB/Y9N5Kk9nQZK1f0uN70CAVGHkvKV9IGEItm+FEr1jfg9pKwMSEDKhEa0vvdsjP+SsI4UsCzzeMAd2clJd5GR1rNW5tPPb65wVKeRgAtNMXMZKMMZWGgedDjbRiJM5oO55MiYkZ0pm4YjOBSwb8D5zJmftGu0ndon4ZWgNKxwJwsLkAQTTsi3ihNckiZKouF/bSWU4cwOMTT7EMHm2KiUik3CU0bQCNENNj4ssK5FQFICCs9rgDcQdmi2bL2TJdwRmkWpnVH+1jGBj9TgbkTouiVQvYvyDzmknkq9fSj2S7Zu4KwfZ39yd7e8TUXt6dJqcJ8i5wt1GEXDq3EYpr6jJajv8kardoKuWn4k19om1hvLv0jHRb0QTHZifHPBGal0KJUxC2mAhzMs9evbW/ZrC76C7OWiiANQ82HUFtOe+LTNVQxdAlSdGmlUJh8oyA25byGZx4wCrc4vmNN5aUbIK2PIuKqwGc/Y/0i2z1/9EutLg2cYFv6o9qKIv/bjrYYg5KOgUQvKRhufmRR8LuM7IFgM8+RniGwGghdan/dMsMxvZh183iL/W3E+Rx/xjjc2sqQTzjOrOhCWvo5BMieTA2q/qRd7vb1ZqnMa+ZIvQJQJjPhhrUfL5m6JVGoS4LzsUx7/gMKkQu/6/grvbxdz8UMb7xpmTSjMvy5ufpmy/E8IskjfE9ykcKNxjqijK3yT4fsc6p1okVWWvu86DovVh3RHqwkdt8qY328ttx3bf2AIoLh+fsdMoV9emnq0m1Hf92jhJ0D0Kf1fu4eNJakxSETCum/hlzPAcrwoTC2ycKdnS9l04kThcR2+2tQ/qZOjCFhgRMv9v7YFWUBPFu41SktdaRzPwcIgb4b9/lcG41hfqVnXLPMsNv19+bxvdKiJWbGIL9L9u7ZClxAbIPArDLlvTXlCooBCUohkFPrJEGD2FjHYNvYzFEJwLwNzcqXjwzGgHyNroeuXrG28iDs1QYDJA1kEyDRP9fRup7pbiM+38Bt5HgRpayAdIo4zDIqcDXpupn3v8cWbkaj0dLwl/ENoW5jpajVDZripwrfYSs+4J+eUC1QGB0RTnLjiE7AbKINJcjShqtFF4gMJ66AMjTaryCobrLaxSG7u0NvT12xoRFlfHMX5P+0/Ms+bOefCCZGkPcDHA/ZgPrpYfBiK9E2njTjWVD9KxhFdHuRASQ826G6m21rtVv+fomIilq2FBx1J1llACSQ7MsVrNowjNnQ4EYdJZj3ihWH1wDHBDvWAkX8acypAlOs3QE8ftO3ACpBDE9XYh06cdYb1hKPbHMRHfGLgO3v0pEnkM+QuVzWJ6GllKq2TjIpcWRhTzI50lRrnbeEHNDnHjimhfggpucia5IhkCNhlpITn700klT76RqhPSkDqInaxu15E199Wl/IE2+DT6eM+dhpznFO7bts7UtrpDedfhYAyM4+CB8MXWvnD5l3UfoJMQQk2KhBMWKUUD4XJ8SoNHZBh4M3qVYspFNmRag9gBPtXdEOUw89b+pwUXxWg/WWq+125LCU+6zz6VK8r1GNIJVmDHGB/Q88u8KhxVauDT4nPoYt8o="}];</script>
 <script src="lock.js"></script>
 <script>
   // Slides: the reveal slides are decrypted into #content, then flattened into the deck.
@@ -119,7 +130,7 @@
   });
 
   // 35-minute investigation clock with news at 15 and 30 minutes from the start.
-  const TOTAL = 35 * 60, NEWS = [15 * 60, 30 * 60];
+  const TOTAL = 35 * 60, NEWS = [15 * 60, 30 * 60], CODES = ['АНАЛИЗ', 'БАНК'];
   let started = null, timer = null;
   const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   function tick() {
@@ -129,7 +140,10 @@
     const next = NEWS.find(t => t > el);
     const label = document.getElementById('clockNext');
     const k = NEWS.findIndex(t => el >= t && el < t + 60);
-    if (k >= 0) { document.getElementById('clockLabel').textContent = 'Срочные новости ' + (k + 1) + '! Раздать конверты'; }
+    const shown = CODES.filter((_, j) => el >= NEWS[j]);
+    const codes = document.getElementById('codes');
+    codes.hidden = !shown.length; codes.textContent = 'Код новостей: ' + shown.join(' · ');
+    if (k >= 0) { document.getElementById('clockLabel').textContent = 'Срочные новости ' + (k + 1) + '! Код: ' + CODES[k]; }
     else document.getElementById('clockLabel').textContent = left ? 'Расследование идёт' : 'Время вышло: сдаём бланки';
     label.textContent = next !== undefined ? 'Срочные новости через ' + fmt(next - el) : (left ? 'Бланк сдаём через ' + fmt(left) : '');
     if (!left) clearInterval(timer);
