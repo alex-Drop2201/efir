@@ -1,0 +1,73 @@
+/* Shared look for the "Последний эфир" game pages: a dark social/streaming app on a phone. */
+:root {
+  --bg: #0f1115;
+  --panel: #181b22;
+  --panel2: #20242d;
+  --line: #2b303b;
+  --text: #eceef2;
+  --muted: #9aa1ae;
+  --live: #e5484d;
+  --accent: #8ab4f8;
+  --ok: #7cc79a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 16px 14px 40px; }
+h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.25; }
+h2 { font-size: 18px; margin: 24px 0 10px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.tag-live { display: inline-block; background: var(--live); color: #fff; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; }
+.tag-rec { display: inline-block; background: var(--panel2); color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 4px; }
+.card { background: var(--panel); border-radius: 14px; padding: 14px; margin: 0 0 12px; }
+
+/* Stream replay frames */
+.frame { background: var(--panel); border-radius: 14px; overflow: hidden; margin: 0 0 12px; }
+.frame svg { display: block; width: 100%; height: auto; background: #0b0d12; }
+.frame .cap { padding: 10px 14px 12px; }
+.frame .t { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 8px; }
+.frame .quote { margin-top: 6px; font-style: italic; color: var(--muted); }
+
+/* Chat replay */
+.chat { background: var(--panel); border-radius: 14px; padding: 6px 0; }
+.msg { padding: 6px 14px; font-size: 15px; }
+.msg .t { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.msg .n { font-weight: 700; margin-right: 4px; }
+.msg.don { background: rgba(124, 199, 154, .12); }
+.msg.host .n { color: var(--live); }
+.n.c1 { color: #8ab4f8; } .n.c2 { color: #f2b880; } .n.c3 { color: #c9a0f2; } .n.c4 { color: #7cc79a; } .n.c5 { color: #f28ba8; } .n.c6 { color: #e6d27a; }
+
+/* Profile */
+.head { display: flex; gap: 14px; align-items: center; margin: 8px 0 16px; }
+.ava { width: 72px; height: 72px; border-radius: 50%; background: var(--panel2); display: grid; place-items: center; font-weight: 800; font-size: 26px; flex: none; }
+.stats { display: flex; gap: 16px; margin-top: 4px; font-size: 14px; }
+.stats b { display: block; font-size: 16px; }
+.post .date { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.post .likes { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.post .comm { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; font-size: 14px; }
+
+/* Lock screen */
+.lock { min-height: 80vh; display: grid; place-items: center; text-align: center; }
+.lock .box { width: 100%; max-width: 360px; }
+.lock .ico { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: var(--panel2); display: grid; place-items: center; font-size: 28px; font-weight: 800; }
+.lock input { width: 100%; font-size: 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-align: center; margin-top: 14px; }
+.lock button, .btn { width: 100%; font-size: 17px; font-weight: 600; padding: 14px; border-radius: 12px; border: 0; background: var(--accent); color: #0b1a33; margin-top: 10px; cursor: pointer; }
+.lock .hint { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.lock .err { color: var(--live); min-height: 22px; margin-top: 8px; font-size: 15px; }
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+/* Laptop desktop */
+.file { background: var(--panel); border-radius: 14px; padding: 14px; margin: 0 0 12px; }
+.file .fn { font-weight: 700; font-family: ui-monospace, Menlo, monospace; font-size: 14px; margin-bottom: 8px; word-break: break-all; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { white-space: pre-wrap; font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+[hidden] { display: none !important; }

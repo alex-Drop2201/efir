@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Запись эфира · Алекс LIVE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <p><span class="tag-rec">ЗАПИСЬ</span> <span class="muted small">вчера, 19:00–19:47</span></p>
+  <h1>Благотворительный стрим: собираем на лагерь</h1>
+  <p class="muted">Алекс LIVE · 2 314 зрителей</p>
+
+  <div class="frame" id="videoBox">
+    <video id="vid" controls playsinline preload="metadata" style="display:block;width:100%;background:#000"></video>
+    <div class="cap muted small" id="noVideo" hidden>Запись эфира загружается. Пока можно читать чат ниже.</div>
+  </div>
+
+  <h2>Чат эфира</h2>
+  <div class="chat" id="chat"></div>
+  <p class="muted small" style="margin-top:12px">Чат сохранён полностью. Время московское.</p>
+</div>
+
+<script>
+  // Video file is optional: show a note until efir.mp4 is published next to this page.
+  const v = document.getElementById('vid');
+  v.src = 'efir.mp4';
+  v.addEventListener('error', () => { v.hidden = true; document.getElementById('noVideo').hidden = false; });
+
+  // [time, nick, text, kind] kind: 'host' = streamer, 'don' = donation alert
+  const CHAT = [
+    ['19:00', 'Алекс', 'Всем привет! Сегодня собираем на лагерь, QR для доната на столе, видно в кадре', 'host'],
+    ['19:00', 'kotleta_2009', 'привееет'],
+    ['19:01', 'dimon.exe', 'го лагерь'],
+    ['19:01', 'sonya_bulka', 'алекс топ'],
+    ['19:02', 'Донат', 'Лёха_П перевёл 300 ₽: «на лагерь!»', 'don'],
+    ['19:03', 'Polinka_fan', 'а где полина? 👀'],
+    ['19:04', 'Алекс', 'Полина тут, рядом, сейчас всё будет', 'host'],
+    ['19:06', 'Донат', 'Мама_Ани перевела 1000 ₽: «чтобы всем хватило»', 'don'],
+    ['19:08', 'kotleta_2009', 'эдик камеру поправь, алекс без головы'],
+    ['19:09', 'dimon.exe', 'ахаха ровно по шею'],
+    ['19:10', 'sonya_bulka', 'о, поправили'],
+    ['19:12', 'Донат', 'Тимур перевёл 200 ₽: «за лагерь»', 'don'],
+    ['19:14', 'meme_lord_777', 'кринж или база?'],
+    ['19:15', 'Алекс', 'Новость! Со следующего выпуска у меня новый соведущий', 'host'],
+    ['19:15', 'Polinka_fan', 'ЧТО'],
+    ['19:15', 'sonya_bulka', 'а полина??'],
+    ['19:16', 'dimon.exe', 'полина ушла из кадра это было мощно'],
+    ['19:16', 'meme_lord_777', '«ты ещё пожалеешь» 💀 я слышал'],
+    ['19:18', 'Донат', 'Аноним перевёл 700 ₽', 'don'],
+    ['19:20', 'kotleta_2009', 'алекс энергетик в кружку переливает, эстет'],
+    ['19:22', 'Алекс', 'Маш, я своё решение уже сказал, обсудим потом', 'host'],
+    ['19:22', 'sonya_bulka', 'ой а что за решение'],
+    ['19:23', 'meme_lord_777', 'драма на стриме, лайк'],
+    ['19:25', 'Донат', 'Гриша перевёл 250 ₽', 'don'],
+    ['19:28', 'Бабуля_Зина', 'Внучек, перевела 500 рублей по QR со стола, а там получатель частное лицо, не лагерь. Это точно правильно?'],
+    ['19:28', 'Алекс', 'Хм… Странно. После эфира разберусь, кто у нас с картой мудрит', 'host'],
+    ['19:28', 'dimon.exe', 'оооо'],
+    ['19:29', 'Polinka_fan', 'бабуля зина детектив'],
+    ['19:30', 'sonya_bulka', 'полина выложила сторис с лестницы, сидит грустит'],
+    ['19:31', 'kotleta_2009', 'маша куда-то убежала с телефоном'],
+    ['19:32', 'Алекс', 'Что? Свет барахлит? Технический перерыв, пять минут, не уходите!', 'host'],
+    ['19:32', 'dimon.exe', 'перерыв?? я только сел'],
+    ['19:33', 'meme_lord_777', 'свет же норм был'],
+    ['19:34', 'sonya_bulka', 'жду'],
+    ['19:36', 'kotleta_2009', 'ВЕРНУЛИСЬ'],
+    ['19:36', 'Алекс', 'Мы снова с вами! Так… кто мне кружку переставил? Ладно', 'host'],
+    ['19:37', 'Polinka_fan', 'кружка переехала 👀'],
+    ['19:38', 'Донат', 'Олег перевёл 400 ₽', 'don'],
+    ['19:39', 'meme_lord_777', 'маша вернулась'],
+    ['19:41', 'dimon.exe', 'алекс какой-то бледный'],
+    ['19:43', 'sonya_bulka', 'алекс ты норм?'],
+    ['19:44', 'kotleta_2009', 'АЛЕКС??'],
+    ['19:44', 'meme_lord_777', 'это пранк?'],
+    ['19:44', 'Polinka_fan', 'это не смешно'],
+    ['19:45', 'sonya_bulka', 'вызывайте скорую!!!'],
+    ['19:46', 'dimon.exe', 'кто-то камеру рукой закрыл'],
+    ['19:46', 'kotleta_2009', 'ноут со стола пропал!! кто взял'],
+    ['19:47', 'Бабуля_Зина', 'Господи, помилуй'],
+  ];
+  const COLORS = {};
+  let next = 1;
+  const color = n => COLORS[n] || (COLORS[n] = 'c' + ((next++ - 1) % 6 + 1));
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.getElementById('chat').innerHTML = CHAT.map(([t, n, x, k]) =>
+    `<div class="msg ${k || ''}"><span class="t">${t}</span><span class="n ${k ? '' : color(n)}">${esc(n)}</span>${esc(x)}</div>`
+  ).join('');
+</script>
+</body>
+</html>

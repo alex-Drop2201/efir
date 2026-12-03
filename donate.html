@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Перевод по номеру карты</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <p class="muted small">Перевод по QR-коду</p>
+  <h1>Сбор на лагерь</h1>
+  <div class="card">
+    <table>
+      <tr><th>Получатель</th><td>Карта •• 4417</td></tr>
+      <tr><th>Тип получателя</th><td>Частное лицо</td></tr>
+      <tr><th>Имя</th><td class="muted">скрыто владельцем карты</td></tr>
+      <tr><th>Назначение</th><td>«Сбор на лагерь»</td></tr>
+      <tr><th>QR создан</th><td>вчера, 18:52</td></tr>
+    </table>
+  </div>
+  <label class="muted small" for="sum">Сумма</label>
+  <div class="card" style="font-size:28px;font-weight:700" id="sum">500 ₽</div>
+  <button class="btn" type="button" onclick="this.textContent='Сбор закрыт';this.disabled=true">Перевести</button>
+  <p class="muted small" style="margin-top:16px">Деньги придут на карту получателя сразу. Проверьте получателя перед переводом.</p>
+</div>
+</body>
+</html>
