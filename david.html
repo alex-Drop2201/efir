@@ -4,18 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Следователь: ответы команд</title>
+<title>Следователь: ход игры и ответы</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .wrap { padding-bottom: 60px; }
+  .wrap { padding-bottom: 96px; }
   .kick { font-size: 12px; font-weight: 700; color: var(--live); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 4px; }
-  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin: 6px 0 16px; }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin: 6px 0 14px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
   .dot.off { background: var(--live); }
   @media (prefers-reduced-motion: no-preference) { .dot { animation: pulse 2s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .35; } } }
   .gate { max-width: 380px; margin: 18vh auto 0; }
   .gate input { width: 100%; font: inherit; font-size: 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-align: center; margin-top: 14px; }
   .err { color: var(--live); min-height: 1.4em; margin: 8px 0 0; text-align: center; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs button { font: inherit; font-weight: 700; font-size: 15px; min-height: 60px; border: 0; background: none; color: var(--muted); cursor: pointer; position: relative; }
+  .tabs button[aria-current="page"] { color: var(--text); }
+  .tabs button[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--live); }
+  .tabs .badge { display: inline-block; min-width: 20px; padding: 1px 6px; margin-left: 6px; border-radius: 999px; background: var(--live); color: #fff; font-size: 12px; }
   table.score { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
   table.score th { color: var(--muted); font-weight: 600; font-size: 13px; }
   table.score td.pts { font-weight: 800; font-size: 18px; }
@@ -28,6 +33,27 @@
   .team .body { padding: 0 14px 14px; }
   .team.wait { background: transparent; border-style: dashed; }
   .tag { font-size: 12px; font-weight: 700; color: #e6c06b; }
+  .tag.ok { color: var(--ok); } .tag.bad { color: var(--live); }
+  .bar { height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; margin: 8px 0 2px; }
+  .bar i { display: block; height: 100%; background: var(--live); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .stats div { background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; }
+  .stats b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 12px; color: var(--muted); }
+  .steps { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+  .steps li { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
+  .steps li::before { content: "○"; color: var(--muted); width: 1em; flex: none; }
+  .steps li.on::before { content: "●"; color: var(--ok); }
+  .steps li.on { color: var(--text); } .steps li:not(.on) { color: var(--muted); }
+  .sub { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 4px 8px; border-radius: 8px; background: var(--bg); color: var(--muted); }
+  .chip.on { background: var(--panel2); color: var(--text); }
+  .sus2 { background: var(--bg); border-radius: 10px; padding: 8px 10px; margin: 0 0 6px; font-size: 14px; }
+  .sus2 b { margin-right: 6px; }
+  .tl2 { margin: 0; padding-left: 18px; font-size: 14px; }
+  .note2 { white-space: pre-wrap; background: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .hint-help { font-size: 14px; background: var(--bg); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
   .ghost { width: 100%; font: inherit; font-weight: 600; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; margin-top: 24px; }
 </style>
 </head>
@@ -35,7 +61,7 @@
 <div class="wrap">
   <form class="gate" id="gate" autocomplete="off">
     <p class="kick">Только для следователя</p>
-    <h1>Ответы команд</h1>
+    <h1>Ход игры и ответы</h1>
     <p class="muted">Пароль тот же, что у слайда «Развязка».</p>
     <label for="pw" class="muted small">Пароль</label>
     <input id="pw" type="password" autocomplete="off">
@@ -44,34 +70,56 @@
   </form>
   <main id="app" hidden>
     <p class="kick">Следователь Давид</p>
-    <h1>Ответы команд</h1>
     <div class="status" role="status"><span class="dot" id="dot"></span><span id="stat">Подключаюсь…</span></div>
-    <h2>Таблица</h2>
-    <table class="score" id="score"></table>
-    <p class="muted small">В таблице только проверенные пункты. Ничья: выше та, кто сдал раньше.</p>
-    <h2>Команды</h2>
-    <div id="teams"></div>
-    <button class="ghost" id="newGame" type="button">Новая игра: убрать старые ответы</button>
+    <section id="v-live">
+      <h1>Ход игры</h1>
+      <p class="muted small">Доска каждой команды присылает своё состояние примерно раз в минуту.</p>
+      <div id="live"></div>
+    </section>
+    <section id="v-ans" hidden>
+      <h1>Ответы</h1>
+      <table class="score" id="score"></table>
+      <p class="muted small">Очки: проверенные пункты, жетоны и подсказки считает доска. Ничья: выше тот, кто сдал раньше.</p>
+      <h2>Команды</h2>
+      <div id="teams"></div>
+    </section>
+    <button class="ghost" id="newGame" type="button">Новая игра: убрать старые данные</button>
   </main>
 </div>
-<script>window.DAVID = {"topic":"efir-ybp2rzf4ecriev78ngdz","lock":[{"salt":"9BdywtYFw8exY3vDqqMSnw==","iv":"/eSpRxAeHStK4Knj","iter":150000,"ct":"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"}]};</script>
+<nav class="tabs" id="tabs" hidden aria-label="Разделы">
+  <button type="button" data-v="live" aria-current="page">Ход игры</button>
+  <button type="button" data-v="ans">Ответы<span class="badge" id="ansBadge" hidden></span></button>
+</nav>
+<script>window.DAVID = {"topic":"efir-ybp2rzf4ecriev78ngdz","lock":[{"salt":"A7hUhsyuHYHqHJ7dJ/e0YQ==","iv":"l+FD5T+xnBltAxx1","iter":150000,"ct":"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"}]};</script>
 <script src="judge.js"></script>
 <script>
 (function () {
   const D = window.DAVID, J = window.Judge, esc = J.esc;
   const $ = id => document.getElementById(id);
   const KEY = 'efir-david-v1';
-  const st = Object.assign({ pw: '', since: 0, dec: {}, open: null }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+  const st = Object.assign({ pw: '', since: 0, dec: {}, open: null, openLive: null, tab: 'live' }, JSON.parse(localStorage.getItem(KEY) || '{}'));
   const save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const TEAMS = ['1', '2', '3', '4'];
-  let K = null, subs = [], timer = null;
+  const QR = ['mug', 'cans', 'plan', 'note', 'poster', 'donate', 'stream', 'backpack', 'techlog', 'laptop', 'box', 'phone', 'stories', 'bin'];
+  // Milestones of the case, in the order a team usually gets them.
+  const STEPS = [
+    ['Студия: осмотрели стол', f => ['mug', 'cans', 'plan', 'poster', 'donate', 'stream'].filter(x => f.has(x)).length >= 3],
+    ['Нашли профиль Алекса', f => f.has('profile')],
+    ['Гримёрка: рюкзак или журнал', f => f.has('backpack') || f.has('techlog')],
+    ['Нашли ноутбук', f => f.has('laptop')],
+    ['Хозяйственная: коробка яда', f => f.has('box')],
+    ['Алиби Маши: коридор', f => f.has('phone')],
+    ['Алиби Полины: лестница', f => f.has('stories')],
+    ['Урна: пакетик и шифровка', f => f.has('bin')],
+  ];
+  let K = null, answers = [], states = {}, seen = new Set(), es = null, pollT = null, lastMsg = 0;
 
   async function start(pw) {
     K = await J.unlock(pw, D.lock);
     if (!K) return false;
     st.pw = pw; save();
-    $('gate').hidden = true; $('app').hidden = false;
-    poll(); timer = setInterval(poll, 5000);
+    $('gate').hidden = true; $('app').hidden = false; $('tabs').hidden = false;
+    tab(st.tab); connect(); setInterval(drawLive, 30000);
     return true;
   }
   $('gate').onsubmit = async e => {
@@ -80,62 +128,132 @@
     if (!(await start($('pw').value))) $('err').textContent = 'Пароль не подходит.';
   };
 
+  function tab(v) {
+    st.tab = v; save();
+    $('v-live').hidden = v !== 'live'; $('v-ans').hidden = v !== 'ans';
+    document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.v));
+
+  // ---------- receiving: live stream (SSE) with polling as a fallback
+  async function take(m) {
+    if (seen.has(m.id) || m.time < st.since) return false;
+    seen.add(m.id);
+    let a; try { a = await J.open(m.text, K.priv); } catch (e) { return false; }
+    lastMsg = Date.now();
+    if (a.k === 'state') {
+      const t = String(a.team);
+      if (!states[t] || states[t].sent <= a.sent) states[t] = a;
+      return 'state';
+    }
+    answers.push({ id: m.id, time: m.time, a }); answers.sort((x, y) => x.time - y.time);
+    return 'answer';
+  }
+  function online(ok) {
+    $('dot').className = ok ? 'dot' : 'dot off';
+    $('stat').textContent = ok ? 'На связи · ответы и ход игры приходят сами' : 'Нет связи. Пробую снова… Ответ можно проверить на телефоне команды: «Для следователя».';
+  }
+  function connect() {
+    try {
+      es = new EventSource('https://ntfy.sh/' + D.topic + '/sse?since=' + (st.since || 'all'));
+      es.onopen = () => online(true);
+      es.onmessage = async ev => {
+        const m = JSON.parse(ev.data);
+        if (m.event !== 'message') return;
+        const kind = await take({ id: m.id, time: m.time, text: m.message });
+        if (kind === 'answer') { drawAns(); drawLive(); } else if (kind === 'state') drawLive();
+      };
+      es.onerror = () => { online(false); if (!pollT) pollT = setInterval(poll, 15000); };
+    } catch (e) { pollT = setInterval(poll, 15000); }
+    poll();
+  }
   async function poll() {
     try {
       const msgs = await J.fetchAll(D.topic, st.since);
-      const known = new Set(subs.map(s => s.id));
-      let added = false;
-      for (const m of msgs) {
-        if (known.has(m.id) || m.time < st.since) continue;
-        try { subs.push({ id: m.id, time: m.time, a: await J.open(m.text, K.priv) }); added = true; } catch (e) { /* not ours */ }
-      }
-      subs.sort((x, y) => x.time - y.time);
-      $('dot').className = 'dot';
-      $('stat').textContent = 'На связи, обновляю каждые 5 секунд · ' + new Date().toTimeString().slice(0, 5);
-      if (added || !$('teams').childElementCount) draw();
-    } catch (e) {
-      $('dot').className = 'dot off';
-      $('stat').textContent = 'Нет связи. Пробую снова… Если не выйдет, проверь ответ прямо на телефоне команды: «Для следователя».';
+      let changed = false;
+      for (const m of msgs) if (await take(m)) changed = true;
+      online(true);
+      if (changed || !$('teams').childElementCount) { drawAns(); drawLive(); }
+    } catch (e) { online(false); }
+  }
+
+  // ---------- tab 1: live progress of each team
+  const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'только что' : m + ' мин назад'; };
+  function drawLive() {
+    const wrap = $('live'); wrap.innerHTML = '';
+    for (const t of TEAMS) {
+      const s = states[t];
+      const ans = answers.find(x => String(x.a.team) === t);
+      if (!s && !ans) { wrap.insertAdjacentHTML('beforeend', `<div class="team wait"><button type="button" disabled><span><span class="t">Команда ${t}</span><br><span class="s">Ещё не вошли на доску</span></span></button></div>`); continue; }
+      const f = new Set((s ? s.found : []).map(x => x[0]));
+      const qr = QR.filter(x => f.has(x)).length;
+      const inGame = s && s.startedAt ? Math.round((Date.now() - s.startedAt) / 60000) : null;
+      const lastFound = s ? Math.max(0, ...s.found.filter(x => QR.includes(x[0]) || x[0] === 'profile').map(x => x[1] || 0)) : 0;
+      const idle = inGame != null && !ans && inGame - lastFound >= 8;
+      const isOpen = st.openLive === t;
+      const box = document.createElement('div'); box.className = 'team';
+      const tag = ans ? '<span class="tag ok">сдали ответ</span>' : idle ? `<span class="tag bad">${inGame - lastFound} мин без новых улик</span>` : '';
+      box.innerHTML = `<button type="button" aria-expanded="${isOpen}"><span><span class="t">Команда ${t}</span> ${tag}<br>
+        <span class="s">${inGame != null ? inGame + ' мин в игре · ' : ''}улик ${qr}/14${s ? ' · обновлено ' + ago(s.sent) : ''}</span>
+        <span class="bar" aria-hidden="true"><i style="width:${100 * qr / 14}%"></i></span></span><span class="p">${qr}</span></button><div class="body" ${isOpen ? '' : 'hidden'}></div>`;
+      box.querySelector('button').onclick = () => { st.openLive = isOpen ? null : t; save(); drawLive(); };
+      if (isOpen && s) box.querySelector('.body').innerHTML = liveBody(s, f, idle);
+      else if (isOpen) box.querySelector('.body').innerHTML = '<p class="muted">Ход игры не пришёл, есть только ответ.</p>';
+      wrap.appendChild(box);
     }
   }
-
-  const decOf = id => (st.dec[id] = st.dec[id] || {});
-  function firstOf(team) { return subs.find(s => String(s.a.team) === team); }
-
-  function drawScore() {
-    const rows = TEAMS.map(t => ({ t, s: firstOf(t) })).filter(r => r.s)
-      .map(r => ({ ...r, pts: J.score(r.s.a, decOf(r.s.id)), done: J.confirmed(r.s.a, decOf(r.s.id)), all: 3 + (r.s.a.proofs || []).length }))
-      .sort((x, y) => y.pts - x.pts || x.s.time - y.s.time);
-    $('score').innerHTML = '<tr><th>Место</th><th>Команда</th><th>Сдали</th><th>Очки</th></tr>' + (rows.length
-      ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>Команда ${esc(r.t)}${r.done < r.all ? ' <span class="tag">проверено ' + r.done + '/' + r.all + '</span>' : ''}</td><td>${esc(r.s.a.at)}</td><td class="pts">${r.pts}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="muted">Пока никто не сдал.</td></tr>');
+  function liveBody(s, f, idle) {
+    const label = id => esc(K.sources[id] || id);
+    const sus = Object.entries(s.sus || {}).filter(([, v]) => v.v || v.m || v.a || v.p);
+    const V = { yes: 'подозревают', no: 'не он(а)', q: '?' };
+    return `<div class="stats"><div><b>${s.tokens}</b><span>жетонов</span></div><div><b>${s.hints.length}</b><span>подсказок</span></div><div><b>${s.laptop ? 'да' : 'нет'}</b><span>ноутбук открыт</span></div></div>
+      ${idle ? '<p class="hint-help">Команда давно без новых улик. Подойди и спроси, что они уже знают, или предложи открыть подсказку.</p>' : ''}
+      <p class="sub">Этапы</p><ul class="steps">${STEPS.map(([n, fn]) => `<li class="${fn(f) ? 'on' : ''}">${n}</li>`).join('')}</ul>
+      <p class="sub">Найдено (минута игры)</p><div class="chips">${s.found.filter(x => x[0] !== 'brief' && x[0] !== 'polina').map(x => `<span class="chip on">${label(x[0])} · ${x[1] == null ? '?' : x[1]}′</span>`).join('') || '<span class="muted">пока ничего</span>'}</div>
+      <p class="sub">Допросы</p><p>${s.ints.length ? s.ints.map(i => (i.who === 'edik' ? 'Эдик' : 'Маша') + ' в ' + esc(i.at)).join(', ') : 'не было'}</p>
+      <p class="sub">Подсказки</p><p>${s.hints.length ? s.hints.map(h => '№' + h[0] + ' в ' + esc(h[1])).join(', ') : 'не открывали'}</p>
+      <p class="sub">Блокнот: подозреваемые</p>${sus.length ? sus.map(([n, v]) => `<div class="sus2"><b>${esc(n)}</b>${V[v.v] ? '<span class="tag">' + V[v.v] + '</span>' : ''}${v.m ? '<br>Мотив: ' + esc(v.m) : ''}${v.a ? '<br>Алиби: ' + esc(v.a) : ''}${v.p ? '<br>Против: ' + esc(v.p) : ''}</div>`).join('') : '<p class="muted">пусто</p>'}
+      <p class="sub">Хронология</p>${s.tl && s.tl.length ? '<ol class="tl2">' + s.tl.map(e => `<li><b>${esc(e[0])}</b> ${esc(e[1])}</li>`).join('') + '</ol>' : '<p class="muted">пусто</p>'}
+      <p class="sub">Заметки</p>${s.notes ? `<p class="note2">${esc(s.notes)}</p>` : '<p class="muted">пусто</p>'}`;
   }
 
-  function draw() {
+  // ---------- tab 2: answers, checks and the table
+  const decOf = id => (st.dec[id] = st.dec[id] || {});
+  const firstOf = t => answers.find(s => String(s.a.team) === t);
+  function drawScore() {
+    const rows = TEAMS.map(t => ({ t, s: firstOf(t) })).filter(r => r.s)
+      .map(r => { const d = decOf(r.s.id); return { ...r, d, pts: J.score(r.s.a, d), done: J.confirmed(r.s.a, d), all: 3 + (r.s.a.proofs || []).length }; })
+      .sort((x, y) => y.pts - x.pts || x.s.time - y.s.time);
+    $('score').innerHTML = '<tr><th>Место</th><th>Команда</th><th>Сдали</th><th>Очки</th></tr>' + (rows.length
+      ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>Команда ${esc(r.t)} ${r.d.final ? '<span class="tag ok">✓</span>' : '<span class="tag">проверено ' + r.done + '/' + r.all + '</span>'}</td><td>${esc(r.s.a.at)}</td><td class="pts">${r.pts}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="muted">Пока никто не сдал.</td></tr>');
+    const pending = rows.filter(r => !r.d.final).length;
+    $('ansBadge').hidden = !pending; $('ansBadge').textContent = pending;
+  }
+  function drawAns() {
     drawScore();
     const wrap = $('teams'); wrap.innerHTML = '';
     for (const t of TEAMS) {
-      const list = subs.filter(s => String(s.a.team) === t);
-      if (!list.length) {
-        wrap.insertAdjacentHTML('beforeend', `<div class="team wait"><button type="button" disabled><span><span class="t">Команда ${t}</span><br><span class="s">Ещё не сдали</span></span></button></div>`);
-        continue;
-      }
+      const list = answers.filter(s => String(s.a.team) === t);
+      if (!list.length) { wrap.insertAdjacentHTML('beforeend', `<div class="team wait"><button type="button" disabled><span><span class="t">Команда ${t}</span><br><span class="s">Ещё не сдали</span></span></button></div>`); continue; }
       list.forEach((s, i) => {
         const box = document.createElement('div'); box.className = 'team';
-        const isOpen = st.open === s.id;
-        box.innerHTML = `<button type="button" aria-expanded="${isOpen}"><span><span class="t">Команда ${t}</span> ${i ? '<span class="tag">повторная сдача</span>' : ''}<br>
-          <span class="s">Сдали в ${esc(s.a.at)} · назвали: ${esc(s.a.who)}</span></span><span class="p">${J.score(s.a, decOf(s.id))}</span></button><div class="body" ${isOpen ? '' : 'hidden'}></div>`;
-        const body = box.querySelector('.body');
-        box.querySelector('button').onclick = () => { st.open = isOpen ? null : s.id; save(); draw(); };
-        if (isOpen) J.render(body, s.a, K, decOf(s.id), () => { save(); drawScore(); box.querySelector('.p').textContent = J.score(s.a, decOf(s.id)); });
+        const isOpen = st.open === s.id, d = decOf(s.id);
+        box.innerHTML = `<button type="button" aria-expanded="${isOpen}"><span><span class="t">Команда ${t}</span> ${i ? '<span class="tag">повторная сдача, не считается</span>' : d.final ? '<span class="tag ok">подтверждено</span>' : ''}<br>
+          <span class="s">Сдали в ${esc(s.a.at)} · назвали: ${esc(s.a.who)}</span></span><span class="p">${J.score(s.a, d)}</span></button><div class="body" ${isOpen ? '' : 'hidden'}></div>`;
+        box.querySelector('button').onclick = () => { st.open = isOpen ? null : s.id; save(); drawAns(); };
+        if (isOpen) J.render(box.querySelector('.body'), s.a, K, d, () => { save(); drawScore(); box.querySelector('.p').textContent = J.score(s.a, d); });
         wrap.appendChild(box);
       });
     }
   }
 
   $('newGame').onclick = () => {
-    if (!confirm('Убрать все ответы с этой страницы? Новые ответы команд будут приходить как обычно.')) return;
-    st.since = Math.floor(Date.now() / 1000); st.dec = {}; st.open = null; subs = []; save(); draw();
+    if (!confirm('Убрать все старые ответы и ход игры с этой страницы? Новые данные команд будут приходить как обычно.')) return;
+    st.since = Math.floor(Date.now() / 1000); st.dec = {}; st.open = null; st.openLive = null;
+    answers = []; states = {}; save(); drawAns(); drawLive();
+    if (es) es.close(); connect();
   };
 
   if (st.pw) start(st.pw).then(ok => { if (!ok) { st.pw = ''; save(); } });
