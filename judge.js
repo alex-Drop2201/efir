@@ -9,10 +9,13 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pwNorm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
 
+  // A password typed on the English layout (macOS forces it in password fields) is also tried as ЙЦУКЕН.
+  const RU = {'q': 'й', 'w': 'ц', 'e': 'у', 'r': 'к', 't': 'е', 'y': 'н', 'u': 'г', 'i': 'ш', 'o': 'щ', 'p': 'з', '[': 'х', ']': 'ъ', 'a': 'ф', 's': 'ы', 'd': 'в', 'f': 'а', 'g': 'п', 'h': 'р', 'j': 'о', 'k': 'л', 'l': 'д', ';': 'ж', "'": 'э', 'z': 'я', 'x': 'ч', 'c': 'с', 'v': 'м', 'b': 'и', 'n': 'т', 'm': 'ь', ',': 'б', '.': 'ю', '`': 'ё', '\\': 'ё'};
+  const candidates = s => [...new Set([s, String(s || '').toLowerCase().replace(/./g, c => RU[c] || c)])];
   async function unlock(pw, locks) {
-    for (const p of locks) {
+    for (const c of candidates(pw)) for (const p of locks) {
       try {
-        const base = await crypto.subtle.importKey('raw', enc.encode(pwNorm(pw)), 'PBKDF2', false, ['deriveKey']);
+        const base = await crypto.subtle.importKey('raw', enc.encode(pwNorm(c)), 'PBKDF2', false, ['deriveKey']);
         const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(p.salt), iterations: p.iter, hash: 'SHA-256' },
           base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
         return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(p.iv) }, key, unb64(p.ct))));

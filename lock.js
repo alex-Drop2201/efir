@@ -4,6 +4,9 @@
 (function () {
   const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  // A password typed on the English layout (macOS forces it in password fields) is also tried as ЙЦУКЕН.
+  const RU = {'q': 'й', 'w': 'ц', 'e': 'у', 'r': 'к', 't': 'е', 'y': 'н', 'u': 'г', 'i': 'ш', 'o': 'щ', 'p': 'з', '[': 'х', ']': 'ъ', 'a': 'ф', 's': 'ы', 'd': 'в', 'f': 'а', 'g': 'п', 'h': 'р', 'j': 'о', 'k': 'л', 'l': 'д', ';': 'ж', "'": 'э', 'z': 'я', 'x': 'ч', 'c': 'с', 'v': 'м', 'b': 'и', 'n': 'т', 'm': 'ь', ',': 'б', '.': 'ю', '`': 'ё', '\\': 'ё'};
+  const candidates = s => [...new Set([s, String(s || '').toLowerCase().replace(/./g, c => RU[c] || c)])];
 
   async function tryOpen(pw, p) {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -29,10 +32,9 @@
   }
 
   async function attempt(raw, quiet) {
-    const pw = norm(raw);
-    if (!pw) return false;
-    for (const p of window.LOCKED) {
-      try { show(await tryOpen(pw, p)); sessionStorage.setItem(KEY, raw); return true; } catch (e) { /* wrong key */ }
+    if (!norm(raw)) return false;
+    for (const c of candidates(raw)) for (const p of window.LOCKED) {
+      try { show(await tryOpen(norm(c), p)); sessionStorage.setItem(KEY, raw); return true; } catch (e) { /* wrong key */ }
     }
     if (!quiet) {
       err.textContent = 'Неверный пароль';
