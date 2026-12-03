@@ -6,10 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Запись эфира · Алекс LIVE</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  .nick { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; margin: 0 6px 0 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2a2f3a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.4); z-index: 9; white-space: nowrap; }
+</style>
 </head>
 <body>
 <div class="wrap">
-  <p><a href="board.html" style="color:var(--accent);text-decoration:none;font-weight:600">← Доска детектива</a></p>
+  <p><a href="board.html" id="backLink" style="color:var(--accent);text-decoration:none;font-weight:600">← Доска детектива</a></p>
   <p><span class="tag-rec">ЗАПИСЬ</span> <span class="muted small">вчера, 19:00–19:47</span></p>
   <h1>Благотворительный стрим: собираем на лагерь</h1>
   <p class="muted">Алекс LIVE · 2 314 зрителей</p>
@@ -21,7 +25,7 @@
 
   <h2>Чат эфира</h2>
   <div class="chat" id="chat"></div>
-  <p class="muted small" style="margin-top:12px">Чат сохранён полностью. Время московское.</p>
+  <p class="muted small" style="margin-top:12px">Чат сохранён полностью. Время московское. Нажмите на ник, чтобы открыть профиль зрителя.</p>
 </div>
 
 <script>
@@ -56,8 +60,9 @@
     ['19:22', 'sonya_bulka', 'ой а что за решение'],
     ['19:23', 'meme_lord_777', 'драма на стриме, лайк'],
     ['19:25', 'Донат', 'Гриша перевёл 250 ₽', 'don'],
-    ['19:28', 'Бабуля_Зина', 'Внучек, перевела 500 рублей по QR со стола, а там получатель частное лицо, не лагерь. Это точно правильно?'],
-    ['19:28', 'Алекс', 'Хм… Странно. После эфира разберусь, кто у нас с картой мудрит', 'host'],
+    ['19:26', 'Донат', 'Бабуля_Зина перевела 500 ₽: «На лагерь ❤️»', 'don'],
+    ['19:28', 'Бабуля_Зина', 'Внучек, перевела 500 рублей по QR со стола. А в чеке что-то не то написано. Сфотографировала, выложу у себя'],
+    ['19:28', 'Алекс', 'Спасибо, бабуль! Хм… После эфира разберусь, что там с QR', 'host'],
     ['19:28', 'dimon.exe', 'оооо'],
     ['19:29', 'Polinka_fan', 'бабуля зина детектив'],
     ['19:30', 'sonya_bulka', 'полина выложила сторис с лестницы, сидит грустит'],
@@ -86,8 +91,25 @@
   const color = n => COLORS[n] || (COLORS[n] = 'c' + ((next++ - 1) % 6 + 1));
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   document.getElementById('chat').innerHTML = CHAT.map(([t, n, x, k]) =>
-    `<div class="msg ${k || ''}"><span class="t">${t}</span><span class="n ${k ? '' : color(n)}">${esc(n)}</span>${esc(x)}</div>`
+    `<div class="msg ${k || ''}"><span class="t">${t}</span>` + (k ? `<span class="n">${esc(n)}</span>` : `<button type="button" class="n nick ${color(n)}" data-n="${esc(n)}">${esc(n)}</button>`) + `${esc(x)}</div>`
   ).join('');
+
+  // Back to the board the player came from: the test page or the real board (Alex, 2026-12-03: «чтобы все переходы были правильные»).
+  // The board passes its page name in the hash (#b=…); the referrer is the fallback.
+  const P = new URLSearchParams(location.hash.slice(1));
+  const fromRef = (document.referrer.match(/\/((?:board|test-[a-z0-9]+)\.html)/) || [])[1];
+  const boardPage = /^(board|test-[a-z0-9]+)\.html$/.test(P.get('b') || '') ? P.get('b') : (fromRef || 'board.html');
+  const back = document.getElementById('backLink');
+  back.href = boardPage;
+  back.onclick = e => { if (fromRef && history.length > 1) { e.preventDefault(); history.back(); } };
+
+  // Viewer profiles: only Бабуля_Зина's is open; it opens on the board as a found clue.
+  const zina = P.get('z');
+  const note = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; d.setAttribute('role', 'status'); document.body.appendChild(d); setTimeout(() => d.remove(), 2000); };
+  document.querySelectorAll('.nick').forEach(b => b.onclick = () => {
+    if (b.dataset.n === 'Бабуля_Зина' && zina) location.href = boardPage + '#c=' + zina;
+    else note('Профиль ' + b.dataset.n + ' закрыт');
+  });
 </script>
 </body>
 </html>
