@@ -49,7 +49,7 @@
 
   // Everything posted before this moment is ignored on every page: test answers, test team progress, test briefing replies
   // (Alex, 2026-12-03, after sending the links to the team: «чтобы система считывала их как новеньких»).
-  const RESET_AT = 1796309809;
+  const RESET_AT = 1796389075;
   // Returns [{id, time, text}] of raw messages posted after `since` (unix seconds).
   async function fetchAll(topic, since) {
     since = Math.max(since || 0, RESET_AT);
