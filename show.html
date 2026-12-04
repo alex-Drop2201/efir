@@ -7,43 +7,74 @@
 <title>Последний эфир · экран</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  /* Projector page: big type, one slide at a time, arrows or the buttons to move. */
-  body { font-size: clamp(18px, 2.4vw, 34px); }
-  .deck { min-height: 100vh; display: grid; place-items: center; padding: 4vh 6vw 14vh; }
-  .slide { display: none; max-width: 1200px; width: 100%; }
-  .slide.on { display: block; }
+  /* Projector page: big type, one slide at a time. Arrows, space or the buttons move; F = full screen. */
+  body { font-size: clamp(18px, 2.4vw, 34px); overflow: hidden; }
+  .tape { position: fixed; left: 0; right: 0; top: 0; z-index: 3; height: 1.6vh; min-height: 10px; background: repeating-linear-gradient(-45deg, #f2c94c 0 18px, #1a1a1a 18px 36px); }
+  .deck { min-height: 100vh; display: grid; place-items: center; padding: 6vh 6vw 12vh; box-sizing: border-box; }
+  .slide { display: none; max-width: 1280px; width: 100%; }
+  .slide.on { display: block; animation: in .35s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .slide h1 { font-size: clamp(34px, 6vw, 96px); margin: 0 0 .4em; line-height: 1.05; }
   .slide p { margin: 0 0 .6em; line-height: 1.35; }
   .slide .sub { color: var(--muted); }
   .slide .big { font-size: 1.15em; font-weight: 600; }
   .kicker { color: var(--live); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .7em; }
-  .slide video { width: 100%; max-height: 70vh; background: #000; border-radius: 12px; }
+
+  /* Title: the stream that went dark. */
+  .title { text-align: left; }
+  .onair { display: inline-flex; align-items: center; gap: .5em; font-weight: 800; letter-spacing: .12em; font-size: .75em; color: #fff; background: #c9353a; padding: .35em .8em; border-radius: 6px; }
+  .onair i { width: .6em; height: .6em; border-radius: 50%; background: #fff; animation: blink 1.2s steps(2, start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+  .title h1 { font-family: var(--display); text-transform: uppercase; font-weight: 700; font-size: clamp(64px, 13vw, 220px); line-height: .9; letter-spacing: .01em; margin: .25em 0 .2em; }
+  .title .meta { font-family: var(--mono); color: var(--muted); font-size: .8em; }
+
+  /* Video: as big as the screen allows; a plain panel if the file is not there yet. */
+  .vslide video { display: block; width: 100%; max-height: 80vh; background: #000; border-radius: 12px; }
+  .nofile { display: none; aspect-ratio: 16 / 9; max-height: 80vh; border-radius: 12px; background: var(--panel); place-items: center; text-align: center; padding: 2em; box-sizing: border-box; }
+  .vslide.missing video { display: none; }
+  .vslide.missing .nofile { display: grid; }
+
   .who3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin-top: 1em; }
   .who3 div { background: var(--panel); border-radius: 16px; padding: 1em; }
   .who3 b { display: block; font-size: 1.3em; }
-  .clock { font-size: clamp(80px, 18vw, 260px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; justify-content: center; padding: 12px; background: linear-gradient(transparent, var(--bg) 40%); }
+
+  .rules, .clockwrap { display: grid; grid-template-columns: 1fr auto; gap: 4vw; align-items: center; }
+  .qrbig { width: min(34vw, 46vh); background: #fff; border-radius: 12px; display: block; }
+  .qrmid { width: min(22vw, 34vh); background: #fff; border-radius: 12px; display: block; }
+  .qrcap { text-align: center; color: var(--muted); font-size: .65em; margin-top: .5em; }
+
+  /* Clock */
+  .clock { font-size: clamp(80px, 17vw, 260px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .clock.low { color: var(--live); }
+  .codes { font-size: 1.3em; font-weight: 800; letter-spacing: .06em; }
+  .ctl { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 1em; }
+  .ctl button { font: inherit; font-size: 16px; font-weight: 600; padding: 12px 18px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line); background: var(--panel2); color: var(--text); }
+  .clockslide.news .kicker { font-size: 1.1em; animation: blink 1s steps(2, start) 6; }
+  .clockslide.news .codes { color: var(--live); }
+
+  /* Controls fade away while nobody touches the mouse, so the projector shows only the slide. */
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: 10px; justify-content: center; padding: 12px; background: linear-gradient(transparent, var(--bg) 40%); transition: opacity .4s; }
+  body.idle .nav { opacity: 0; pointer-events: none; }
+  body.idle { cursor: none; }
   .nav button { font-size: 16px; padding: 12px 18px; border-radius: 10px; border: 0; background: var(--panel2); color: var(--text); cursor: pointer; }
   .nav .count { align-self: center; color: var(--muted); font-size: 14px; min-width: 60px; text-align: center; }
   .lockslide input { max-width: 420px; }
   .lockslide .lock { min-height: 0; }
-  .rules { display: grid; grid-template-columns: 1fr auto; gap: 4vw; align-items: center; }
-  .qrbig { width: min(34vw, 46vh); background: #fff; border-radius: 12px; }
-  .qrsmall { position: fixed; right: 2vw; bottom: 9vh; width: min(12vw, 18vh); background: #fff; border-radius: 8px; }
-  .codes { font-size: 1.3em; font-weight: 800; letter-spacing: .06em; }
-  @media (max-width: 700px) { .who3, .rules { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .who3, .rules, .clockwrap { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<div class="tape" aria-hidden="true"></div>
 <div class="deck" id="deck">
-  <section class="slide">
-    <p class="kicker">Дело №1</p>
-    <h1>Последний эфир</h1>
-    <p class="sub">Вчера вечером, прямо здесь. Запись прямого эфира.</p>
+  <section class="slide title">
+    <span class="onair"><i aria-hidden="true"></i>Эфир прерван</span>
+    <h1>Последний<br>эфир</h1>
+    <p class="meta">Дело №1 · 3 декабря, 19:00 · прямо здесь</p>
   </section>
 
-  <section class="slide">
+  <section class="slide vslide" id="vslide">
     <video id="vid" controls playsinline preload="auto" src="efir.mp4"></video>
+    <div class="nofile"><div><p class="kicker">Запись эфира</p><p>Видео пока не загружено.</p><p class="sub">Файл efir.mp4 появится здесь после монтажа.</p></div></div>
   </section>
 
   <section class="slide">
@@ -70,14 +101,20 @@
     </div>
   </section>
 
-  <section class="slide">
-    <p class="kicker" id="clockLabel">Расследование идёт</p>
-    <div class="clock" id="clock">35:00</div>
-    <p class="sub" id="clockNext">Срочные новости через 15:00</p>
-    <p class="codes" id="codes" hidden></p>
-    <p><button class="btn" id="clockBtn" type="button" style="max-width:360px">Старт</button></p>
-    <p><button class="btn" id="plusBtn" type="button" style="max-width:360px;background:transparent;color:inherit;border:1px solid currentColor" hidden>+5 минут</button></p>
-    <img src="qr-board.svg" alt="QR-код доски детектива" class="qrsmall">
+  <section class="slide clockslide" id="clockslide">
+    <div class="clockwrap">
+      <div>
+        <p class="kicker" id="clockLabel">Расследование идёт</p>
+        <div class="clock" id="clock">35:00</div>
+        <p class="sub" id="clockNext">Срочные новости через 15:00</p>
+        <p class="codes" id="codes" hidden></p>
+        <div class="ctl">
+          <button type="button" id="plusBtn">+5 минут</button>
+          <button type="button" id="clockBtn">Заново</button>
+        </div>
+      </div>
+      <div><img src="qr-board.svg" alt="QR-код доски детектива" class="qrmid"><p class="qrcap">Доска детектива</p></div>
+    </div>
   </section>
 
   <section class="slide lockslide">
@@ -98,70 +135,99 @@
   <button type="button" id="prev">← Назад</button>
   <span class="count" id="count"></span>
   <button type="button" id="next">Дальше →</button>
+  <button type="button" id="fs">Во весь экран</button>
 </div>
 
-<script>window.LOCKED = [{"salt":"T5B30GItkhIBn3OHSnreZw==","iv":"JmKTcs6cg96MX4Lz","iter":150000,"ct":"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"}];</script>
+<script>window.LOCKED = [{"salt":"GqUUfL1w2GBXSiBCGda/nQ==","iv":"SVkjrOFVJue+700Y","iter":150000,"ct":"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"}];</script>
 <script src="lock.js"></script>
 <script>
-  // Slides: the reveal slides are decrypted into #content, then flattened into the deck.
-  const deck = document.getElementById('deck');
+  const $ = id => document.getElementById(id);
+  const deck = $('deck'), vid = $('vid');
+
+  // ---------- slides (the reveal slides are decrypted into #content, then flattened into the deck)
   let slides = [], i = 0;
   function collect() { slides = [...deck.querySelectorAll(':scope > .slide')]; }
   function go(n) {
     collect();
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('on', k === i));
-    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
-    const v = document.getElementById('vid'); if (v && !slides[i].contains(v)) v.pause();
+    $('count').textContent = (i + 1) + ' / ' + slides.length;
+    const here = slides[i];
+    // The recording starts by itself when its slide opens (the click on «Дальше» allows sound) and stops when you leave.
+    if (here.id === 'vslide') { vid.play().catch(() => {}); } else vid.pause();
+    // The investigation clock starts the moment its slide is shown, once.
+    if (here.id === 'clockslide' && !clk.started) startClock();
   }
   document.addEventListener('unlocked', () => {
-    // Replace the lock slide with the decrypted slides.
     const lockSlide = deck.querySelector('.lockslide');
-    const content = document.getElementById('content');
-    [...content.querySelectorAll('.slide')].forEach(s => deck.appendChild(s));
+    [...$('content').querySelectorAll('.slide')].forEach(s => deck.appendChild(s));
     lockSlide.remove();
     go(i);
   });
-  document.getElementById('prev').onclick = () => go(i - 1);
-  document.getElementById('next').onclick = () => go(i + 1);
+  $('prev').onclick = () => go(i - 1);
+  $('next').onclick = () => go(i + 1);
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(i + 1);
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !slides[i].contains(vid))) { e.preventDefault(); go(i + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(i - 1);
+    if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') toggleFs();
   });
 
-  // 35-minute investigation clock with news at 15 and 30 minutes from the start.
-  let TOTAL = 35 * 60; const NEWS = [15 * 60, 30 * 60], CODES = ['АНАЛИЗ', 'БАНК'];
-  let started = null, timer = null;
+  // ---------- video: next slide when it ends; a plain panel when the file is missing
+  vid.addEventListener('ended', () => { if (document.fullscreenElement === vid) document.exitFullscreen(); go(i + 1); });
+  vid.addEventListener('error', () => $('vslide').classList.add('missing'));
+
+  // ---------- full screen and idle controls
+  function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  $('fs').onclick = toggleFs;
+  document.addEventListener('fullscreenchange', () => { $('fs').textContent = document.fullscreenElement ? 'Свернуть' : 'Во весь экран'; });
+  let idleT;
+  function awake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
+  ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, awake, { passive: true }));
+  awake();
+
+  // ---------- 35-minute clock, news at 15 and 30 minutes. Saved in the browser, so a reload keeps counting.
+  const KEY = 'efir-show-clock', NEWS = [15 * 60, 30 * 60], CODES = ['АНАЛИЗ', 'БАНК'];
+  const clk = (() => { try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && Date.now() - c.started < 3 * 3600e3) return c; } catch (e) {} return { started: 0, total: 35 * 60 }; })();
+  let timer = null, beeped = {};
+  const save = () => localStorage.setItem(KEY, JSON.stringify(clk));
   const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  function beep(n) {
+    try {
+      const a = new (window.AudioContext || window.webkitAudioContext)();
+      for (let k = 0; k < n; k++) {
+        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + k * .35;
+        o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+        o.start(t); o.stop(t + .3);
+      }
+    } catch (e) {}
+  }
   function tick() {
-    const el = Math.floor((Date.now() - started) / 1000);
-    const left = Math.max(0, TOTAL - el);
-    document.getElementById('clock').textContent = fmt(left);
+    const el = Math.floor((Date.now() - clk.started) / 1000);
+    const left = Math.max(0, clk.total - el);
+    $('clock').textContent = fmt(left);
+    $('clock').classList.toggle('low', left <= 5 * 60);
     const next = NEWS.find(t => t > el);
-    const label = document.getElementById('clockNext');
     const k = NEWS.findIndex(t => el >= t && el < t + 60);
     const shown = CODES.filter((_, j) => el >= NEWS[j]);
-    const codes = document.getElementById('codes');
-    codes.hidden = !shown.length; codes.textContent = 'Код новостей: ' + shown.join(' · ');
-    if (k >= 0) { document.getElementById('clockLabel').textContent = 'Срочные новости ' + (k + 1) + '! Код: ' + CODES[k]; }
-    else document.getElementById('clockLabel').textContent = left ? 'Расследование идёт' : 'Время вышло: сдаём бланки';
-    label.textContent = next !== undefined ? 'Срочные новости через ' + fmt(next - el) : (left ? 'Бланк сдаём через ' + fmt(left) : '');
-    if (!left) { clearInterval(timer); timer = null; }
+    $('codes').hidden = !shown.length; $('codes').textContent = 'Код новостей: ' + shown.join(' · ');
+    $('clockslide').classList.toggle('news', k >= 0);
+    if (k >= 0 && !beeped[k]) { beeped[k] = 1; if (el - NEWS[k] < 5) beep(3); }
+    $('clockLabel').textContent = k >= 0 ? 'Срочные новости ' + (k + 1) + '! Код: ' + CODES[k] : (left ? 'Расследование идёт' : 'Время вышло: сдаём ответы');
+    $('clockNext').textContent = next !== undefined ? 'Срочные новости через ' + fmt(next - el) : (left ? 'Ответ сдаём через ' + fmt(left) : '');
+    if (!left) { clearInterval(timer); timer = null; if (!beeped.end) { beeped.end = 1; if (el - clk.total < 5) beep(5); } }
   }
+  function run() { if (!timer) timer = setInterval(tick, 250); tick(); }
+  function startClock() { clk.started = Date.now(); clk.total = 35 * 60; beeped = {}; save(); run(); }
   // David can give everyone five more minutes if most teams are behind.
-  document.getElementById('plusBtn').onclick = () => {
-    if (!started) return;
-    TOTAL += 5 * 60;
-    if (!timer) timer = setInterval(tick, 250);
-    tick();
-  };
-  document.getElementById('clockBtn').onclick = e => {
-    if (started) { if (!confirm('Запустить таймер заново?')) return; clearInterval(timer); }
-    TOTAL = 35 * 60; started = Date.now(); timer = setInterval(tick, 250); tick(); e.target.textContent = 'Заново';
-    document.getElementById('plusBtn').hidden = false;
-  };
-  go(0);
+  $('plusBtn').onclick = () => { if (!clk.started) return; clk.total += 5 * 60; beeped.end = 0; save(); run(); };
+  $('clockBtn').onclick = () => { if (confirm('Запустить таймер заново с 35:00?')) startClock(); };
+
+  // A reload during the game goes straight back to the running clock.
+  collect();
+  if (clk.started && Date.now() - clk.started < (clk.total + 600) * 1000) { NEWS.forEach((t, k) => { if ((Date.now() - clk.started) / 1000 >= t) beeped[k] = 1; }); run(); go(slides.indexOf($('clockslide'))); }
+  else { clk.started = 0; go(0); }
 </script>
 </body>
 </html>
